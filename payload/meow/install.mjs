@@ -53,6 +53,11 @@ function shouldInstall(agent) {
 }
 
 function cmd(agent, event) {
+  if (agent === "codex" && process.platform === "win32") {
+    // PowerShell requires the call operator for quoted executable paths.
+    const quote = (path) => "'" + path.replaceAll("'", "''") + "'";
+    return `& ${quote(NODE_EXE)} ${quote(HOOK_JS)} codex`;
+  }
   return `"${NODE_EXE}" "${HOOK_JS}" ${agent}${event ? ` ${event}` : ""}`;
 }
 
