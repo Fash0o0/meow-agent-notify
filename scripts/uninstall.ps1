@@ -9,16 +9,20 @@ try {
   $OutputEncoding = [System.Text.Encoding]::UTF8
 } catch {}
 
+# Use this package's menu even for v1.0.0 installations.
+$PayloadDir = Join-Path $PSScriptRoot "payload"
+if (-not (Test-Path -LiteralPath $PayloadDir -PathType Container)) {
+  $PayloadDir = Join-Path (Split-Path -Parent $PSScriptRoot) "payload"
+}
+$UninstallJs = Join-Path $PayloadDir "meow\uninstall.mjs"
 $UserHome = $env:USERPROFILE
 if ([string]::IsNullOrWhiteSpace($UserHome)) { $UserHome = $HOME }
-$InstallDir = Join-Path $UserHome ".meow"
-$UninstallJs = Join-Path $InstallDir "uninstall.mjs"
 
 Write-Host "MeoW Agent Notify 卸载器"
 Write-Host "----------------------------------------"
 
 if (-not (Test-Path -LiteralPath $UninstallJs -PathType Leaf)) {
-  Write-Host ("[错误] 未找到 " + $UninstallJs + "，MeoW 可能尚未安装。") -ForegroundColor Red
+  Write-Host ("[错误] 未找到 " + $UninstallJs + "，请完整解压安装包。") -ForegroundColor Red
   exit 1
 }
 
@@ -29,7 +33,9 @@ if ($null -eq $nodeCmd) {
   exit 1
 }
 
-& $nodeCmd.Source $UninstallJs
+& $nodeCmd.Source $UninstallJs --from-installer
+# A cancelled menu must leave the user PATH untouched.
+if ($LASTEXITCODE -eq 2) { exit 0 }
 if ($LASTEXITCODE -ne 0) {
   Write-Host ("[错误] 卸载脚本返回 " + $LASTEXITCODE + "。") -ForegroundColor Red
   exit $LASTEXITCODE
@@ -39,7 +45,7 @@ if (-not $NoPath) {
   $binDir = Join-Path $UserHome ".local\bin"
   $remaining = @()
   if (Test-Path -LiteralPath $binDir -PathType Container) {
-    $remaining = @(Get-ChildItem -LiteralPath $binDir -Force -ErrorAction SilentlyContinue)
+    $remaining = @(Get-ChildItem -LiteralPath $binDir -Force -ErrorAction Stop)
   }
   if ($remaining.Count -eq 0) {
     $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
@@ -60,16 +66,9 @@ if (-not $NoPath) {
         Write-Host ("已从用户 PATH 移除：" + $binDir + "（请重开终端）")
       }
     }
-    if (Test-Path -LiteralPath $binDir -PathType Container) {
-      try { Remove-Item -LiteralPath $binDir -Force -ErrorAction Stop } catch {}
-    }
   } else {
     Write-Host ("保留 PATH 与目录（目录中还有其他文件）：" + $binDir)
   }
 }
 
-Write-Host ""
-Write-Host "卸载完成。正式配置、日志和备份仍保留在：" -ForegroundColor Green
-Write-Host ("  " + $InstallDir)
-Write-Host "如不再需要，可手动删除该目录。"
 exit 0

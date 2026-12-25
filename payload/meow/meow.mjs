@@ -38,7 +38,7 @@ function printHelp() {
   meow install
       重新安装/修复全部受支持 Agent 的 hooks、OpenCode 插件与 CLI shim（创建缺失配置）
   meow uninstall
-      移除 MeoW hook、OpenCode 插件与 CLI shim（保留 ~/.meow 配置和日志）
+      选择普通卸载（保留数据）或彻底卸载（再次确认后清除本机数据）
   meow help
       显示帮助
 
@@ -299,6 +299,10 @@ async function cmdDrain() {
 }
 
 async function main() {
+  if (command === "uninstall") {
+    await import("./uninstall.mjs");
+    return;
+  }
   ensureDirs();
   if (!command || command === "help" || command === "--help" || command === "-h") {
     printHelp();
@@ -322,10 +326,6 @@ async function main() {
   }
   if (command === "install") {
     await import("./install.mjs");
-    return;
-  }
-  if (command === "uninstall") {
-    await import("./uninstall.mjs");
     return;
   }
   if (command === "send" || command === "msg") {

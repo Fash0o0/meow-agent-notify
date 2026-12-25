@@ -2,7 +2,15 @@
 
 [下载 Windows 绿色包](https://github.com/Fash0o0/meow-agent-notify/releases/latest) · [查看支持的事件](#支持的事件) · [卸载](#卸载) · [安全与隐私](#安全与隐私)
 
-让 Claude Code、Codex CLI、OpenCode、Gemini CLI、Antigravity CLI、Copilot CLI 和 Cursor 在等待确认、任务完成或出错时，通过 MeoW 推送消息。
+在 Windows 上使用 Claude Code、Codex CLI、OpenCode、Gemini CLI、Antigravity CLI、Copilot CLI 或 Cursor 时，把等待确认、任务完成和出错提醒推送到手机。
+
+## MeoW 是什么
+
+MeoW 是一项第三方消息推送服务。你在 MeoW 接收端设置昵称后，程序可以通过它的 HTTP 接口向这个昵称发送通知。本项目负责读取本机 Agent 的事件，整理消息并交给 MeoW 发送。
+
+例如，离开电脑时，手机可以提醒你 Codex 正在等待命令执行许可。收到提醒后，回到对应的 Agent 查看命令并决定是否授权。通知本身不能批准操作。
+
+首次安装请填写**自己的 MeoW 接收昵称**。这个昵称用于指定通知的接收方，和 GitHub 用户名无关。安装后可运行 `meow test --wait` 发送一条真实消息，确认手机能收到通知。
 
 > **安装前请确认** 你需要先在 MeoW 接收端设置自己的昵称。启用后，项目名、会话标题、回复摘要、工具参数和错误信息可能发往第三方服务 `api.chuckfang.com`。程序会尝试隐藏常见密钥，但无法保证清除全部敏感内容。处理保密项目时请先评估是否允许外发。
 
@@ -19,7 +27,7 @@
 
 ## 快速安装
 
-1. 在 [Releases](https://github.com/Fash0o0/meow-agent-notify/releases/latest) 下载附件 `meow-agent-notify-v1.0.0.zip` 和同名 .sha256 文件。请选择绿色包，GitHub 自动生成的 Source code 是源码。
+1. 在 [Releases](https://github.com/Fash0o0/meow-agent-notify/releases/latest) 下载附件 `meow-agent-notify-v1.0.1.zip` 和同名 .sha256 文件。请选择绿色包，GitHub 自动生成的 Source code 是源码。
 2. 在下载目录打开 PowerShell，运行下方校验命令。结果为 True 时，完整解压 ZIP，保留 `payload` 目录。
 3. 双击 `install.cmd`，输入自己的 MeoW 昵称。重新安装会沿用已保存的昵称。安装结束后检查窗口中的诊断结果。
 4. 重启使用的 Agent。Codex CLI 用户在交互界面输入 `/hooks`，审查并信任新增的 MeoW 命令。其他客户端见[安装后的手动步骤](#安装后的手动步骤)。
@@ -28,7 +36,7 @@
 ### 校验下载
 
 ~~~powershell
-$zip = 'meow-agent-notify-v1.0.0.zip'
+$zip = 'meow-agent-notify-v1.0.1.zip'
 (Get-FileHash $zip -Algorithm SHA256).Hash -eq ((Get-Content "$zip.sha256" -Raw) -split '\s+')[0]
 ~~~
 
@@ -102,7 +110,7 @@ meow status                      # 配置、队列、drainer、最近发送
 meow doctor                      # 昵称、各 Agent hooks、OpenCode 插件、近期错误
 meow drain                       # 前台处理当前队列
 meow install                     # 重写全部受支持 hooks、OpenCode 插件、CLI shim
-meow uninstall                   # 移除 MeoW hooks、插件和 CLI shim（保留 ~/.meow）
+meow uninstall                   # 打开菜单，选择普通卸载或彻底卸载
 ```
 
 `meow doctor` 中 `⏭️` 表示该 Agent 未配置（通常是未安装），不等同于错误；`❌` 表示昵称/分类等配置问题。
@@ -172,12 +180,22 @@ meow uninstall                   # 移除 MeoW hooks、插件和 CLI shim（保�
 
 ## 卸载
 
-```powershell
-meow uninstall
-# 或运行压缩包中的 uninstall.cmd / uninstall.ps1
-```
+请先关闭相关 Agent，等待正在发送的通知结束。双击 v1.0.1 绿色包中的 `uninstall.cmd`，或在交互式终端运行 `meow uninstall`。建议从安装数据目录以外的位置运行。
 
-卸载脚本只移除含 MeoW 标识的 hooks、OpenCode 插件文件和 CLI shim，保留用户其他 hooks、其他插件以及 `~/.meow` 中的配置、日志和备份。`uninstall.ps1` 还会在 `~/.local/bin` 为空时移除其用户 PATH 项。如需彻底清理，请手动删除 `~/.meow`。
+**从 v1.0.0 升级或卸载**　旧版的 `meow uninstall` 只执行普通卸载。可直接使用 v1.0.1 包内的 `uninstall.cmd` 打开新菜单，无需先升级。若要更新命令行菜单，运行新版 `install.cmd`，原昵称和设置会保留。
+
+| 输入 | 操作 | 再次安装 |
+| --- | --- | --- |
+| `1` | 普通卸载，移除 MeoW 的 hooks、OpenCode 插件和命令入口，保留 `%USERPROFILE%\.meow` 内的运行文件、昵称、配置、队列、日志和备份 | 沿用原昵称 |
+| `2` | 彻底卸载，除上述集成外，还会永久删除整个 `%USERPROFILE%\.meow` 目录，包括其中的所有文件和本次卸载产生的备份 | 需要重新提供昵称 |
+| `0` 或直接回车 | 取消，保留原有文件和配置 | 无变化 |
+
+选择 `2` 后，卸载器会列出要删除的完整路径。**核对清单后，输入大写 `DELETE` 并回车才会执行。此操作无法撤销。** 输入其他内容会取消整个卸载。想保留任何文件，请先取消并自行备份，或改用普通卸载。
+
+- 两种模式都会在修改前备份受影响的文件，保留其他工具的 hooks。普通卸载后可在 `%USERPROFILE%\.meow\backups` 查看备份。
+- 如果发现异常链接、备份失败或确认期间清单改变，卸载器会停止并提示。若文件被占用导致部分清理失败，请检查提示的路径。
+- 绿色包卸载器在成功卸载且 `%USERPROFILE%\.local\bin` 为空时清理对应的用户 PATH 项。`uninstall.ps1 -NoPath` 或 `meow uninstall` 会保留 PATH。
+- 卸载只清理本机通知桥，已送达的消息和 MeoW 接收端设置不受影响。
 
 ## 安全与隐私
 

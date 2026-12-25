@@ -46,10 +46,16 @@ export function readExisting(file) {
   return fs.readFileSync(file, "utf8");
 }
 
-export function backupExisting(file, root) {
+export function backupPath(file, root) {
   const rel = file.replace(/^[A-Za-z]:[\\/]/, "").replace(/[\\/:]/g, "_");
+  return path.join(root, rel);
+}
+
+export function backupExisting(file, root) {
   fs.mkdirSync(root, { recursive: true });
-  fs.copyFileSync(file, path.join(root, rel), fs.constants.COPYFILE_EXCL);
+  const target = backupPath(file, root);
+  fs.copyFileSync(file, target, fs.constants.COPYFILE_EXCL);
+  return target;
 }
 
 export const AGENT_LABELS = {
