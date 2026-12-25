@@ -1,0 +1,21 @@
+# Runtime data
+config.json
+state.json
+state.lock
+drain.lock
+logs/
+backups/
+*.tmp
+*.corrupt-*
+
+# Release build artifacts
+dist/
+*.zip
+*.sha256
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/

@@ -1,0 +1,29 @@
+{
+  "nickname": "",
+  "category": "Agent",
+  "events": {
+    "done": true,
+    "attention": true,
+    "error": true
+  },
+  "agents": {
+    "claude": true,
+    "codex": true,
+    "opencode": true,
+    "gemini": true,
+    "antigravity": true,
+    "copilot": true,
+    "cursor": true
+  },
+  "quietHours": null,
+  "minTurnDurationSec": 0,
+  "maxMessageChars": 520,
+  "dedupeWindowSec": 20,
+  "send": {
+    "minIntervalMs": 3200,
+    "perMinute": 15,
+    "perHour": 60,
+    "timeoutMs": 10000,
+    "maxAttempts": 4
+  }
+}
